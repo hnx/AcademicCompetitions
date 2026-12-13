@@ -1,0 +1,1739 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Academic Competitions</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond&display=swap">
+<style>
+  :root {
+    --white: #ffffff;
+    --black: #000000;
+    --line: rgba(255, 255, 255, 0.25);
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    display: flex;
+    flex-direction: column;
+    background: var(--white);
+    color: var(--black);
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-weight: 300;
+    letter-spacing: 0.01em;
+  }
+
+  header {
+    padding: 56px 24px 40px;
+    text-align: center;
+  }
+  h1 {
+    margin: 0;
+    font-size: clamp(1.6rem, 5vw, 2.4rem);
+    font-weight: 200;
+    letter-spacing: 0.04em;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 8px;
+  }
+
+  main { flex: 1; }
+
+  /* Full-width, always-open bands (edge to edge) */
+  .band {
+    width: 100%;
+    background: var(--black);
+    color: var(--white);
+    border-top: 1px solid var(--black);
+    border-bottom: 1px solid var(--black);
+    margin-bottom: 24px;
+    padding: 18px 24px;
+  }
+  .band-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px 32px;
+  }
+  .band-title {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 300;
+    letter-spacing: 0.04em;
+  }
+  .band-title.underlined {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 6px;
+  }
+  .band-buttons { display: flex; flex-wrap: wrap; gap: 12px; }
+  .band-buttons button {
+    background: var(--black);
+    color: var(--white);
+    border: 1px solid var(--white);
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 300;
+    padding: 8px 18px;
+    cursor: pointer;
+  }
+  .band-buttons button:hover,
+  .band-buttons button:focus-visible {
+    background: var(--white);
+    color: var(--black);
+    outline: none;
+  }
+  .band-inner.stacked { flex-direction: column; align-items: flex-start; }
+  .band-buttons button[aria-expanded="true"] {
+    background: var(--white);
+    color: var(--black);
+  }
+  .country-panel { margin-top: 18px; }
+  .country-panel[hidden] { display: none; }
+  .country-heading { margin: 0 0 12px; font-size: 0.9rem; font-weight: 300; opacity: 0.7; }
+  .country-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    max-height: 340px;
+    overflow-y: auto;
+    padding-bottom: 6px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--white) var(--black);
+  }
+  .country-grid button {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    background: var(--black);
+    color: var(--white);
+    border: 1px solid var(--white);
+    font: inherit;
+    font-size: 0.85rem;
+    font-weight: 300;
+    line-height: 1.2;
+    padding: 7px 26px;
+    cursor: pointer;
+  }
+  .country-grid button:hover,
+  .country-grid button:focus-visible {
+    background: var(--white);
+    color: var(--black);
+    outline: none;
+  }
+  .board-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 32px;
+    width: 100%;
+  }
+  .board-search {
+    flex: 1 1 220px;
+    max-width: 360px;
+    background: var(--black);
+    color: var(--white);
+    border: 1px solid var(--white);
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 300;
+    padding: 7px 14px;
+    border-radius: 0;
+  }
+  .board-search::placeholder { color: rgba(255, 255, 255, 0.55); }
+  .board-search:focus-visible { outline: 1px solid var(--white); outline-offset: 3px; }
+  .event-search { display: block; width: 100%; max-width: 360px; margin: 0 0 12px; }
+  .event-back { display: none; margin: 0 0 12px; background: var(--black); color: var(--white); border: 1px solid var(--white); font: inherit; font-size: 0.85rem; font-weight: 300; padding: 7px 18px; cursor: pointer; }
+  .event-back.show { display: inline-block; }
+  .event-back:hover, .event-back:focus-visible { background: var(--white); color: var(--black); outline: none; }
+  .event-empty { margin: 0 0 8px; font-size: 0.9rem; opacity: 0.7; }
+  .event-empty[hidden], .country-grid button[hidden] { display: none; }
+  .event-search[hidden], .branch[hidden], .review-note[hidden] { display: none; }
+  .branch { width: 100%; }
+  .branch-title, .review-note { margin: 0 0 12px; font-size: 0.9rem; opacity: 0.7; }
+  .review-note { margin: 12px 0 0; }
+  .board-empty { margin: 0; font-size: 0.9rem; opacity: 0.7; }
+  .board-empty[hidden] { display: none; }
+  .board-scroller {
+    --gap: 12px;
+    display: flex;
+    gap: var(--gap);
+    width: 100%;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    padding-bottom: 10px;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .board-scroller::-webkit-scrollbar { display: none; }
+  .board-scroller button {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    scroll-snap-align: start;
+    background: var(--black);
+    color: var(--white);
+    border: 1px solid var(--white);
+    font: inherit;
+    font-size: 0.85rem;
+    font-weight: 300;
+    line-height: 1.2;
+    padding: 7px 26px;
+    cursor: pointer;
+  }
+  .board-scroller button[aria-expanded="true"] { background: var(--white); color: var(--black); }
+  .board-scroller button[hidden] { display: none; }
+  .board-scroller button:hover,
+  .board-scroller button:focus-visible {
+    background: var(--white);
+    color: var(--black);
+    outline: none;
+  }
+
+  .footer-text { margin-bottom: 32px; }
+  .footer-text p { margin: 0; font-size: 0.75rem; font-weight: 300; line-height: 1.6; }
+  .footer-text .tagline { margin-bottom: 4px; }
+  .footer-text a {
+    color: var(--white);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+  }
+  .footer-text a:hover, .footer-text a:focus-visible { text-decoration-thickness: 2px; outline: none; }
+
+  footer {
+    background: var(--black);
+    color: var(--white);
+    padding: 40px 24px 32px;
+  }
+  .footer-inner { max-width: 760px; margin: 0 auto; }
+
+  nav ul {
+    list-style: none;
+    margin: 0 0 32px;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 32px;
+  }
+  nav a {
+    color: var(--white);
+    text-decoration: none;
+    font-size: 0.95rem;
+    font-weight: 300;
+    border-bottom: 1px solid transparent;
+  }
+  nav a:hover, nav a:focus-visible { border-bottom-color: var(--white); outline: none; }
+
+  .accordion { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .accordion-trigger {
+    width: 100%;
+    background: none;
+    border: 0;
+    color: var(--white);
+    font: inherit;
+    font-size: 1rem;
+    font-weight: 300;
+    text-align: left;
+    padding: 16px 0;
+    cursor: pointer;
+  }
+  .accordion-trigger:focus-visible { outline: 1px solid var(--white); outline-offset: 4px; }
+
+  .accordion-panel {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 0.25s ease;
+  }
+  .accordion-panel.open { grid-template-rows: 1fr; }
+  .accordion-panel > div { overflow: hidden; min-height: 0; }
+
+  .panel-content { padding: 4px 0 0; }
+  .panel-content h2 {
+    margin: 0 0 12px;
+    font-size: 0.95rem;
+    font-weight: 300;
+    opacity: 0.7;
+  }
+  .platform {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    align-items: baseline;
+    padding: 12px 0;
+    border-top: 1px solid var(--line);
+    font-size: 0.95rem;
+  }
+  .platform a {
+    color: var(--white);
+    text-decoration: none;
+  }
+  .platform a:hover, .platform a:focus-visible { text-decoration: underline; outline: none; }
+
+  .panel-content h2.subsection { margin-top: 24px; }
+  .blank-email { min-width: 160px; min-height: 1.2em; }
+
+  .copyright { margin: 8px 0 0; font-size: 0.8rem; opacity: 0.6; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .accordion-panel { transition: none; }
+  }
+  .popup { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(0, 0, 0, 0.7); }
+  .popup[hidden] { display: none; }
+  .popup-box { position: relative; width: 100%; max-width: 560px; height: 70vh; background: var(--black); border: 1px solid var(--white); }
+  .popup-close { position: absolute; top: 8px; right: 8px; width: 44px; height: 44px; background: var(--black); color: var(--white); border: 1px solid var(--white); font: inherit; font-size: 1.5rem; line-height: 1; cursor: pointer; }
+  .popup-close:hover, .popup-close:focus-visible { background: var(--white); color: var(--black); outline: none; }
+  .connect-table { width: 100%; border-collapse: collapse; table-layout: fixed; text-align: left; font-size: 0.85rem; font-weight: 300; color: var(--white); }
+  .connect-table caption { text-align: left; font-size: 1rem; margin: 0 0 12px; }
+  .connect-table th, .connect-table td { border: 1px solid var(--white); padding: 10px 12px; font-weight: 300; text-align: left; overflow-wrap: anywhere; }
+  .connect-table th[scope="row"] { width: 38%; }
+  .connect-table .group { font-weight: 600; }
+  .connect-table colgroup col:first-child { width: 38%; }
+  .connect-table a { color: var(--white); }
+  .board-scroller { flex-wrap: wrap; align-content: flex-start; max-height: 340px; overflow-x: hidden; overflow-y: auto; scroll-snap-type: none; scrollbar-width: thin; scrollbar-color: var(--white) var(--black); -ms-overflow-style: auto; }
+  .board-scroller::-webkit-scrollbar { display: block; width: 6px; }
+  .board-scroller::-webkit-scrollbar-thumb { background: var(--white); }
+  .board-scroller button { max-width: 100%; white-space: normal; text-align: left; }
+
+  /* Refinement: thin, formal, consistent */
+  :root { --line: rgba(255, 255, 255, 0.2); --line-strong: rgba(255, 255, 255, 0.45); --pad: max(24px, calc((100% - 960px) / 2)); }
+  body { font-weight: 300; -webkit-font-smoothing: antialiased; }
+  header { padding: 48px 24px 40px; }
+  h1 { font-weight: 200; font-size: clamp(1.5rem, 5vw, 2.2rem); letter-spacing: 0.08em; text-decoration: none; }
+  h1::after { content: ""; display: block; width: 48px; height: 1px; margin: 18px auto 0; background: var(--black); }
+  .band { padding: 32px var(--pad); margin-bottom: 16px; border: 0; }
+  .band-title, .connect-table caption { font-size: 1.1rem; font-weight: 200; letter-spacing: 0.08em; }
+  .band-title.underlined { text-decoration: none; }
+  .country-panel { width: 100%; margin-top: 20px; }
+  .board-search { border-color: var(--line-strong); font-weight: 300; }
+  .event-search { max-width: 360px; margin-bottom: 16px; }
+  .country-grid, .board-scroller { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); gap: 8px; align-content: start; max-height: 360px; padding: 0 6px 0 0; scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
+  .country-grid button, .board-scroller button, .band-buttons button, .event-back { border: 1px solid var(--line); border-radius: 0; font-size: 0.85rem; font-weight: 300; line-height: 1.4; transition: border-color 0.15s, background-color 0.15s; }
+  .country-grid button, .board-scroller button { white-space: normal; text-align: left; padding: 11px 14px; }
+  .country-grid button:hover, .board-scroller button:hover, .band-buttons button:hover, .event-back:hover { border-color: var(--white); }
+  .branch-title { grid-column: 1 / -1; }
+  .board-scroller::-webkit-scrollbar-thumb { background: var(--line-strong); }
+  footer { padding: 48px 24px 32px; }
+  nav ul { padding-bottom: 20px; border-bottom: 1px solid var(--line); }
+  nav a { font-size: 0.85rem; letter-spacing: 0.06em; }
+  .connect { margin-bottom: 8px; }
+  .connect-table th, .connect-table td { border-color: var(--line); padding: 12px 14px; }
+  .connect-table .group { font-weight: 300; letter-spacing: 0.06em; background: rgba(255, 255, 255, 0.07); }
+  .connect-table a { text-decoration: none; }
+  .connect-table a:hover, .connect-table a:focus-visible { text-decoration: underline; text-underline-offset: 4px; }
+  .popup-box, .popup-close { border-color: var(--line-strong); }
+  .popup-close { font-weight: 200; }
+
+  /* Black and blue academic theme */
+  :root { --white: #e9eefa; --black: #05070d; --navy: #0b1530; --blue: #6f9cea; --line: rgba(111, 156, 234, 0.28); --line-strong: rgba(111, 156, 234, 0.6); color-scheme: dark; }
+  body { background: var(--black); color: var(--white); font-family: "EB Garamond", Garamond, "Palatino Linotype", Palatino, Georgia, serif; font-weight: 400; }
+  header { background: linear-gradient(var(--black), var(--navy)); border-bottom: 3px double var(--line-strong); }
+  h1 { font-weight: 400; font-variant: small-caps; letter-spacing: 0.1em; }
+  h1::after { background: var(--blue); }
+  .band { background: var(--navy); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .band-title, .connect-table caption { font-weight: 400; font-variant: small-caps; font-size: 1.3rem; color: var(--blue); }
+  .country-grid button, .board-scroller button, .band-buttons button, .event-back, .board-search { background: var(--black); font-size: 0.95rem; font-weight: 400; }
+  .country-grid button:hover, .country-grid button:focus-visible, .board-scroller button:hover, .board-scroller button:focus-visible, .board-scroller button[aria-expanded="true"], .band-buttons button:hover, .band-buttons button:focus-visible, .band-buttons button[aria-expanded="true"], .event-back:hover, .event-back:focus-visible { background: #1d3f7f; color: #fff; border-color: var(--blue); }
+  .board-search::placeholder { color: rgba(233, 238, 250, 0.6); }
+  .board-search:focus-visible { outline-color: var(--blue); }
+  footer { border-top: 3px double var(--line-strong); }
+  nav a { font-size: 1rem; }
+  nav a:hover, nav a:focus-visible { border-bottom-color: var(--blue); }
+  .connect-table { font-size: 0.95rem; }
+  .connect-table .group { background: var(--navy); color: var(--blue); }
+  .connect-table a, .footer-text a { color: var(--blue); }
+  .popup-box { background: var(--navy); }
+
+  /* Smooth open and close */
+  html { scroll-behavior: smooth; }
+  button, a { transition: background-color 0.25s, border-color 0.25s, color 0.25s; }
+  .popup, .branch, .review-note { transition: opacity 0.3s, translate 0.3s, display 0.3s allow-discrete; }
+  .popup[hidden], .branch[hidden], .review-note[hidden] { opacity: 0; }
+  .branch[hidden], .review-note[hidden] { translate: 0 -6px; }
+  @starting-style {
+    .popup:not([hidden]), .branch:not([hidden]), .review-note:not([hidden]) { opacity: 0; }
+    .branch:not([hidden]), .review-note:not([hidden]) { translate: 0 -6px; }
+  }
+  @media (prefers-reduced-motion: reduce) { *, *::after { transition: none !important; scroll-behavior: auto !important; } }
+
+  /* Framed lists: swipe inside to scroll the list, outside to scroll the page */
+  .country-grid, .board-scroller { width: auto; margin: 0 16px; padding: 10px; border: 2px solid var(--blue); background: var(--black); max-height: min(360px, 55vh); overscroll-behavior: contain; touch-action: pan-y; }
+  .board-scroller { align-self: stretch; }
+  .board-scroller[hidden] { display: none; }
+  .popup-content { height: calc(100% - 60px); margin-top: 60px; overflow-y: auto; overscroll-behavior: contain; padding: 0 20px 24px; line-height: 1.6; }
+  .popup-content[hidden] { display: none; }
+  .popup-content h2 { margin: 0 0 16px; font-size: 1.25rem; font-weight: 400; color: var(--blue); line-height: 1.35; }
+  .popup-content p { margin: 0 0 14px; }
+  .popup-content table { margin-top: 24px; }
+  .role-sign { display: inline-block; width: 9px; height: 9px; margin-right: 8px; border-radius: 50%; background: #e5383b; }
+  .popup-box { height: 80vh; }
+  .popup-content .connect-table td a[href="https://hnx.github.io/ZuskyTo"] { color: #000; font-weight: 700; text-shadow: 0 0 5px rgba(0, 0, 0, 0.55); }
+  .posts-title { margin: 0; padding: 16px 0; font-size: 1rem; font-weight: 400; }
+  .post-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 12px; padding-bottom: 16px; }
+  .post-square, .post-back { background: none; color: var(--white); border: 1px solid var(--white); font: inherit; cursor: pointer; }
+  .post-square { aspect-ratio: 1; }
+  .post-back { min-height: 44px; padding: 0 14px; margin-bottom: 16px; }
+  .post-square:hover, .post-square:focus-visible, .post-back:hover, .post-back:focus-visible { background: var(--white); color: var(--black); outline: none; }
+  .popup-box.page { max-width: none; height: 100%; }
+  .post-video { display: block; width: 100%; max-width: 360px; aspect-ratio: 9 / 16; margin: 0 auto 14px; border: 0; }
+  #post-page a { color: var(--white); }
+  .review-item { display: flex; gap: 8px; margin-bottom: 8px; }
+  .review-item[hidden] { display: none; }
+  .cycle-open { flex: 1; margin: 0; text-align: left; }
+  .info-window { position: fixed; inset: 0; z-index: 1100; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(0, 0, 0, 0.7); }
+  .info-window[hidden] { display: none; }
+  .post-tile { position: relative; display: grid; }
+  .post-tile[hidden] { display: none; }
+  .post-tile .info-btn.info-btn.info-btn { position: absolute; top: 2px; right: 2px; }
+  .tile { display: flex; gap: 6px; align-items: center; min-width: 0; }
+  .tile[hidden] { display: none; }
+  .tile > button:first-child { flex: 1; min-width: 0; align-self: stretch; }
+  .info-box { position: relative; width: 100%; max-width: 420px; height: 50vh; background: var(--black); border: 1px solid var(--white); }
+  .post-search { display: flex; gap: 8px; margin-bottom: 16px; }
+  .post-search input { flex: 1; min-width: 0; min-height: 44px; padding: 0 12px; background: none; color: var(--white); border: 1px solid var(--white); font: inherit; }
+  .post-search .post-back { margin: 0; }
+  .post-square[hidden] { display: none; }
+  .platforms { display: flex; align-items: center; gap: 8px; touch-action: pan-y; }
+  .slide { flex: 1; min-width: 0; max-width: 400px; margin: 0 auto; }
+  .slide[hidden] { display: none; }
+  .slide .post-video { max-width: none; }
+  .slide-arrow { flex: none; width: 36px; height: 56px; background: none; color: var(--white); border: 1px solid var(--white); font: inherit; font-size: 1.5rem; cursor: pointer; }
+  .slide-arrow:disabled { opacity: 0.3; cursor: default; }
+  .post-video.wide { max-width: 100%; aspect-ratio: 16 / 9; margin-bottom: 16px; }
+  #general-page-1 h3 { margin: 24px 0 8px; font-size: 1.05rem; }
+  #general-page-1 h4 { margin: 16px 0 4px; font-size: 0.95rem; }
+  #general-page-1 hr { border: 0; border-top: 1px solid var(--line); margin: 24px 0; }
+  /* One i button style everywhere. The repeated class outranks the list button styles. */
+  button.info-btn.info-btn.info-btn { position: relative; flex: none; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--white); font-size: 0; cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; vertical-align: middle; }
+  .info-btn::before, .info-btn::after { content: ""; position: absolute; left: 50%; top: 50%; translate: -50% -50%; transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, scale 0.2s ease; }
+  .info-btn::before { width: 28px; height: 28px; box-sizing: border-box; border: 1.5px solid currentColor; border-radius: 50%; }
+  /* The letter: a round dot above a rounded stem */
+  .info-btn::after { width: 3px; height: 13px; color: var(--white); background: radial-gradient(circle, currentColor 1.5px, transparent 2px) top / 3px 3px no-repeat, linear-gradient(currentColor, currentColor) bottom / 2px 8px no-repeat; }
+  .info-btn:hover::before, .info-btn:focus-visible::before { background: var(--white); border-color: var(--white); scale: 1.08; }
+  .info-btn:hover::after, .info-btn:focus-visible::after { color: var(--black); }
+  .info-btn:focus-visible::before { box-shadow: 0 0 0 2px var(--black), 0 0 0 4px var(--white); }
+  .info-btn:active::before, .info-btn:active::after { scale: 0.92; }
+  h2 .info-btn, .branch-title .info-btn { margin: -10px 0; }
+  @media (prefers-reduced-motion: reduce) { .info-btn::before, .info-btn::after { transition: none; } }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Academic Competitions</h1>
+</header>
+
+<main>
+  <section class="band" aria-labelledby="events-title">
+    <div class="band-inner">
+      <h2 id="events-title" class="band-title">Academic Events</h2>
+    </div>
+    <div class="country-panel" id="country-panel">
+      <button type="button" class="event-back" id="event-back">← Back to events</button>
+      <input type="search" id="event-search" class="board-search event-search" placeholder="Search events" aria-label="Search events" autocomplete="off">
+      <p class="event-empty" id="event-empty" hidden>No matching events.</p>
+      <div class="country-grid" id="country-grid" role="group"></div>
+      <p class="review-note" id="event-reviews" hidden>No reviews yet.</p>
+    </div>
+  </section>
+
+  <section class="band" aria-labelledby="boards-title">
+    <div class="band-inner stacked">
+      <div class="board-head">
+        <h2 id="boards-title" class="band-title underlined">Education Boards</h2>
+        <input type="search" id="board-search" class="board-search" placeholder="Search education boards" aria-label="Search education boards" autocomplete="off">
+      </div>
+      <p class="board-empty" id="board-empty" hidden>No education boards found.</p>
+      <div class="board-scroller" id="board-scroller" role="group" aria-label="Education Boards">
+        <button type="button">International Baccalaureate</button>
+        <button type="button">Cambridge University Press &amp; Assessment</button>
+        <button type="button">The College Board</button>
+        <button type="button">Pearson Edexcel</button>
+        <button type="button">Assessment and Qualifications Alliance</button>
+        <button type="button">Oxford, Cambridge and Royal Society of Arts Examinations</button>
+        <button type="button">Welsh Joint Education Committee</button>
+        <button type="button">Scottish Qualifications Authority</button>
+        <button type="button">Council for the Curriculum, Examinations and Assessment</button>
+        <button type="button">Central Board of Secondary Education</button>
+        <button type="button">Council for the Indian School Certificate Examinations</button>
+        <button type="button">National Institute of Open Schooling</button>
+        <button type="button">Federal Board of Intermediate and Secondary Education</button>
+        <button type="button">Hong Kong Examinations and Assessment Authority</button>
+        <button type="button">West African Examinations Council</button>
+        <button type="button">Kenya National Examinations Council</button>
+        <button type="button">New South Wales Education Standards Authority</button>
+        <button type="button">Victorian Curriculum and Assessment Authority</button>
+        <button type="button">Ministère de l’Éducation nationale (Baccalauréat)</button>
+        <button type="button">Kultusministerkonferenz (Abitur)</button>
+      </div>
+      <div class="branch" id="board-branch" hidden>
+        <p class="branch-title" id="board-branch-title"></p>
+        <div class="band-buttons"><button type="button" id="board-review" aria-haspopup="dialog">Assessment Reviews</button></div>
+        <p class="review-note" id="board-reviews" hidden>No reviews yet.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" aria-labelledby="institutions-title">
+    <div class="band-inner stacked">
+      <div class="board-head">
+        <h2 id="institutions-title" class="band-title underlined">Specific Institutions</h2>
+        <input type="search" id="institution-search" class="board-search" placeholder="Search specific institutions" aria-label="Search specific institutions" autocomplete="off">
+      </div>
+      <p class="board-empty" id="institution-empty">No institutions listed yet.</p>
+      <div class="board-scroller" id="institution-scroller" role="group" aria-label="Specific Institutions" hidden></div>
+      <div class="branch" id="institution-branch" hidden>
+        <p class="branch-title" id="institution-branch-title"></p>
+        <div class="band-buttons"><button type="button" id="institution-review" aria-haspopup="dialog">Assessment Reviews</button></div>
+        <p class="review-note" id="institution-reviews" hidden>No reviews yet.</p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="footer-inner">
+    <nav aria-label="Footer">
+      <ul>
+        <li><a href="#about">About</a></li>
+        <li><a href="#updates">Updates</a></li>
+        <li><a href="#forums">Forums</a></li>
+        <li><a href="#account">Account</a></li>
+      </ul>
+    </nav>
+
+    <div class="footer-text">
+      <p class="tagline">@AcademicCompetitions &mdash; A Centralized Community Hub.</p>
+    </div>
+
+    <section class="connect" aria-labelledby="connect-title">
+      <table class="connect-table">
+        <caption id="connect-title">Connect With Us</caption>
+        <colgroup><col><col></colgroup>
+        <tr><th scope="colgroup" colspan="2" class="group">Digital Media Identifiers</th></tr>
+        <tr><th scope="row">YouTube</th><td><a href="https://www.youtube.com/@AcademicCompetitions" target="_blank" rel="noopener">@AcademicCompetitions</a></td></tr>
+        <tr><th scope="row">Instagram</th><td><a href="https://www.instagram.com/academiccompetitions/" target="_blank" rel="noopener">@AcademicCompetitions</a></td></tr>
+        <tr><th scope="colgroup" colspan="2" class="group">Contact Us</th></tr>
+        <!-- Add email address in the empty cell below -->
+        <tr><th scope="row">General Inquiries</th><td></td></tr>
+        <tr><th scope="colgroup" colspan="2" class="group">Communities Under Us</th></tr>
+        <tr><td colspan="2" style="text-align:center"><a href="https://discord.gg/eT4fBvVVEs" target="_blank" rel="noopener">Community [1]</a></td></tr>
+      </table>
+    </section>
+
+    <div class="footer-text" style="margin: 28px 0 0;">
+      <p>Under <a href="https://hnx.github.io/Boolnis" target="_blank" rel="noopener">Boolnis</a></p>
+    </div>
+    <p class="copyright">&copy; 2026-2027 Academic Competitions. All rights reserved.</p>
+  </div>
+</footer>
+
+<div class="info-window" id="info-window" role="dialog" aria-modal="true" aria-label="Information" hidden>
+    <div class="info-box"><button type="button" class="popup-close" id="info-close" aria-label="Close information">&times;</button></div>
+  </div>
+<div class="popup" id="popup" role="dialog" aria-modal="true" hidden>
+  <div class="popup-box">
+    <button type="button" class="popup-close" id="popup-close" aria-label="Close">&times;</button>
+    <div class="popup-content" id="reviews-content" hidden>
+      <h2>Assessment Reviews</h2>
+      <form class="post-search" id="review-search-form" role="search">
+        <input type="search" id="review-search" placeholder="Search reviews" aria-label="Search reviews">
+        <button type="submit" class="post-back">Search</button>
+      </form>
+      <!-- Add each review inside this list as <div class="review-item">...</div> -->
+      <div id="review-list">
+        <div class="review-item" data-event="Indian Olympiad Qualifier in Mathematics (IOQM)" hidden>
+          <button type="button" class="post-back cycle-open" id="cycle-open">IOQM 2026-27 Cycle</button>
+          <button type="button" class="info-btn" aria-haspopup="dialog" aria-label="Information: IOQM 2026-27 Cycle">i</button>
+        </div>
+      </div>
+      <p id="review-empty" role="status">No reviews listed yet.</p>
+    </div>
+    <div class="popup-content" id="cycle-page" hidden>
+      <button type="button" class="post-back" id="cycle-back">&larr; Back to reviews</button>
+      <h2>IOQM 2026-27 Cycle <button type="button" class="info-btn" aria-haspopup="dialog" aria-label="Information: IOQM 2026-27 Cycle">i</button></h2>
+      <section class="accordion" aria-labelledby="ioqm-posts-title">
+        <h3 class="posts-title" id="ioqm-posts-title">Posts</h3>
+        <div class="post-grid"><div class="post-tile"><button type="button" class="post-square" id="ioqm-post-1">Post [1]</button><button type="button" class="info-btn" aria-haspopup="dialog" aria-label="Information: Post [1], IOQM 2026 — Solution Notes (Questions 1–5)">i</button></div></div>
+      </section>
+    </div>
+    <div class="popup-content" id="ioqm-post-page" hidden>
+      <button type="button" class="post-back" id="ioqm-post-back">&larr; Back to posts</button>
+      <h2>IOQM 2026 — Solution Notes (Questions 1–5) <button type="button" class="info-btn" aria-haspopup="dialog" aria-label="Information: IOQM 2026 — Solution Notes (Questions 1–5)">i</button></h2>
+      <div class="platforms">
+        <button type="button" class="slide-arrow" aria-label="Previous platform">&lsaquo;</button>
+        <div class="slide">
+          <div class="platform"><span>Platform [1]</span><a href="https://youtu.be/qaBWWFhVmz8?si=PXyTaNTM6A4QZ7s8" target="_blank" rel="noopener">youtube.com</a></div>
+          <iframe class="post-video" title="Platform [1]: YouTube video" data-src="https://www.youtube.com/embed/qaBWWFhVmz8" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
+        </div>
+        <div class="slide" hidden>
+          <div class="platform"><span>Platform [2]</span><a href="https://www.instagram.com/reel/Dc-oiE0zjOW/?hvrq=OWtubzN4OWg3eHk4" target="_blank" rel="noopener">instagram.com</a></div>
+          <iframe class="post-video" title="Platform [2]: Instagram reel" data-src="https://www.instagram.com/reel/Dc-oiE0zjOW/embed/" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
+        </div>
+        <button type="button" class="slide-arrow" aria-label="Next platform">&rsaquo;</button>
+      </div>
+      <p><strong>IOQM 2026 — Solution Notes (Questions 1–5)</strong></p>
+      <p>Examination Date: 7 September 2026 A.D. (Gregorian Calendar)<br>Time Standard: Indian Standard Time (IST)</p>
+      <p>This video presents detailed, step-by-step solutions to Questions 1–5 of the Indian Olympiad Qualifier in Mathematics (IOQM) 2026 examination, with explanations of the underlying mathematical reasoning and solution methods.</p>
+      <p>Presented by ZuskyTo, from Academic Assessments.</p>
+      <p><strong>Copyright Notice</strong></p>
+      <p>© 2026-2027 Academic Assessments. All rights reserved.</p>
+      <p>This video and its contents, including the original explanations, solution notes, narration, and other original materials, are protected by applicable copyright laws. No part of this work may be reproduced, redistributed, republished, or commercially exploited without prior written permission from the copyright holder, except as permitted by applicable law.</p>
+    </div>
+    <div class="popup-content general-page" id="general-page-1" hidden>
+      <button type="button" class="post-back">&larr; Back to posts</button>
+      <h2>Discussions on Preparatory Approaches for Academic Competitions <button type="button" class="info-btn" aria-haspopup="dialog" aria-label="Information: Discussions on Preparatory Approaches for Academic Competitions">i</button></h2>
+      <div class="platform"><span>Platform [1]</span><a href="https://youtu.be/D7B9z7AkAwU?si=G2kVkpODanDrdQq9" target="_blank" rel="noopener">youtube.com</a></div>
+      <iframe class="post-video wide" title="Discussions on Preparatory Approaches for Academic Competitions" data-src="https://www.youtube.com/embed/D7B9z7AkAwU" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
+      <p>Discussion on Preparatory Approaches for Academic Competitions</p>
+      <p>This video explores approaches to preparing for academic competitions, emphasizing the development of a centralized cognitive model, the integration of diverse learning experiences into a unified conceptual framework, and sustained intellectual engagement with academic subjects.</p>
+      <h3>Core Approaches to Preparation</h3>
+      <h4>1. Build a Centralized Cognitive Map (1:03–2:43)</h4>
+      <p>Develop a comprehensive mental framework of the subject by identifying its fundamental concepts, underlying structures, and interrelationships. Integrate individual concepts into a unified model rather than treating them as isolated pieces of information.</p>
+      <h4>2. Live with the Subject (2:47–6:13)</h4>
+      <p>Integrate the subject into everyday thinking and experience rather than confining preparation to designated study sessions. Observe patterns, structures, and connections in daily life that relate to the subject, cultivating continuous intellectual engagement.</p>
+      <h4>3. Diagnose Through Problems (6:49–8:37)</h4>
+      <p>Use competition problems as diagnostic tools to assess your current capabilities, identify conceptual gaps, and evaluate your problem-solving approaches. Attempt problems directly, then use an AI assistant where appropriate to help identify specific weaknesses in your understanding.</p>
+      <h4>4. Find Theory Through Problems (16:05–18:13)</h4>
+      <p>When uncertain about what to study, work backward from problems to identify the underlying theories, concepts, and techniques required to approach them. Study the relevant theory, apply it to additional problems, and return to the original challenge with a more developed understanding.</p>
+      <h4>5. Document Your Reasoning (14:21–16:04)</h4>
+      <p>Maintain a chronological journal of your reasoning process, including unsuccessful attempts and unresolved questions. Focus not only on reaching solutions but also on recognizing relevant structures, examining assumptions, and understanding the development of your own reasoning.</p>
+      <h3>Key Takeaways</h3>
+      <h4>1. Begin Before You Feel Ready (6:19–7:45)</h4>
+      <p>Do not wait until you believe you have achieved a predefined level of preparation before engaging with competition problems. Your existing knowledge and reasoning abilities provide a starting point for identifying gaps and developing further.</p>
+      <h4>2. Translate Informal Thinking into Formal Academic Language (18:43–19:54)</h4>
+      <p>Develop the ability to express intuitive observations and informal ideas through precise academic terminology, structured arguments, and logically organized explanations. AI assistance may be used to help formalize and clarify your reasoning.</p>
+      <h4>3. Integrate Rather Than Isolate (19:57–20:51)</h4>
+      <p>Bring together theoretical knowledge, competition problems, learning resources, personal observations, and everyday experiences within a unified framework of understanding. Treat preparation as an interconnected process rather than a collection of disconnected activities.</p>
+      <p><strong>Central Principle:</strong> Develop an integrated relationship with the subject in which conceptual understanding, problem-solving, theoretical study, and everyday observation continuously reinforce one another.</p>
+      <hr>
+      <h3>Presentation and Production Credits</h3>
+      <p>Presented by: ZuskyTo, through Academic Competitions<br>Editor: ZuskyTo<br>Music and Sound: None</p>
+      <hr>
+      <h3>Copyright Notice</h3>
+      <p>© 2026-2027 Academic Competitions. All rights reserved.</p>
+      <p>This video and its original content are protected by applicable copyright laws. Unauthorized reproduction, redistribution, republication, or other use of the content, in whole or in part, without prior permission from the respective rights holder is prohibited, except as permitted by applicable law.</p>
+      <p>All third-party materials, if any, remain the property of their respective owners.</p>
+    </div>
+    <div class="popup-content general-page" id="general-page-2" hidden>
+      <button type="button" class="post-back">&larr; Back to posts</button>
+      <h2>A Systematic Way to Approach Mathematics <button type="button" class="info-btn" aria-haspopup="dialog" aria-label="Information: A Systematic Way to Approach Mathematics">i</button></h2>
+      <div class="platform"><span>Platform [1]</span><a href="https://youtu.be/GLT51T22-0Q?si=yw7PYY6M9-LVNMqV" target="_blank" rel="noopener">youtube.com</a></div>
+      <iframe class="post-video wide" title="A Systematic Way to Approach Mathematics" data-src="https://www.youtube.com/embed/GLT51T22-0Q" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
+    </div>
+    <div class="popup-content general-page" id="general-page-3" hidden>
+      <button type="button" class="post-back">&larr; Back to posts</button>
+      <h2>A Centralized Approach to Mathematics <button type="button" class="info-btn" aria-haspopup="dialog" aria-label="Information: A Centralized Approach to Mathematics">i</button></h2>
+      <div class="platform"><span>Platform [1]</span><a href="https://youtu.be/2F4iAvM63f8?si=ENFVll3YiRrFXhok" target="_blank" rel="noopener">youtube.com</a></div>
+      <iframe class="post-video wide" title="A Centralized Approach to Mathematics" data-src="https://www.youtube.com/embed/2F4iAvM63f8" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
+    </div>
+    <div class="popup-content general-page" id="general-page-4" hidden>
+      <button type="button" class="post-back">&larr; Back to posts</button>
+      <h2>Prepare for Competitions even at a low level <button type="button" class="info-btn" aria-haspopup="dialog" aria-label="Information: Prepare for Competitions even at a low level">i</button></h2>
+      <div class="platform"><span>Platform [1]</span><a href="https://youtube.com/shorts/KAOwAEiphZk?si=Ukfq_fnFETxM39FS" target="_blank" rel="noopener">youtube.com</a></div>
+      <iframe class="post-video" title="Prepare for Competitions even at a low level" data-src="https://www.youtube.com/embed/KAOwAEiphZk" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
+    </div>
+    <div class="popup-content" id="guides-content" hidden>
+      <h2>Preparation Guides</h2>
+      <form class="post-search" id="post-search-form" role="search">
+        <input type="search" id="post-search" placeholder="Search posts" aria-label="Search posts">
+        <button type="submit" class="post-back">Search</button>
+      </form>
+      <section class="accordion" aria-labelledby="posts-title">
+        <h3 class="posts-title" id="posts-title">Posts</h3>
+        <div class="post-grid">
+          <div class="post-tile" data-event="International Mathematical Olympiad (IMO)"><button type="button" class="post-square" id="post-1" data-title="Where or how to start preparation for IMO?">Post [1]</button><button type="button" class="info-btn" aria-haspopup="dialog" aria-label="Information: Post [1], Where or how to start preparation for IMO?">i</button></div>
+          <div class="post-tile" data-event="General Academic Events" hidden><button type="button" class="post-square" id="general-post-1" data-title="Discussions on Preparatory Approaches for Academic Competitions">Post [1]</button><button type="button" class="info-btn" aria-haspopup="dialog" aria-label="Information: Post [1], Discussions on Preparatory Approaches for Academic Competitions">i</button></div>
+          <div class="post-tile" data-event="General Academic Events" hidden><button type="button" class="post-square" id="general-post-2" data-title="A Systematic Way to Approach Mathematics">Post [2]</button><button type="button" class="info-btn" aria-haspopup="dialog" aria-label="Information: Post [2], A Systematic Way to Approach Mathematics">i</button></div>
+          <div class="post-tile" data-event="General Academic Events" hidden><button type="button" class="post-square" id="general-post-3" data-title="A Centralized Approach to Mathematics">Post [3]</button><button type="button" class="info-btn" aria-haspopup="dialog" aria-label="Information: Post [3], A Centralized Approach to Mathematics">i</button></div>
+          <div class="post-tile" data-event="General Academic Events" hidden><button type="button" class="post-square" id="general-post-4" data-title="Prepare for Competitions even at a low level">Post [4]</button><button type="button" class="info-btn" aria-haspopup="dialog" aria-label="Information: Post [4], Prepare for Competitions even at a low level">i</button></div>
+        </div>
+        <p id="post-empty" role="status" hidden>No matching posts.</p>
+      </section>
+    </div>
+    <div class="popup-content" id="post-page" hidden>
+      <button type="button" class="post-back" id="post-back">&larr; Back to posts</button>
+      <h2>Where or how to start preparation for IMO? <button type="button" class="info-btn" aria-haspopup="dialog" aria-label="Information: Where or how to start preparation for IMO?">i</button></h2>
+      <div class="platforms" id="platforms">
+        <button type="button" class="slide-arrow" id="slide-prev" aria-label="Previous platform">&lsaquo;</button>
+        <div class="slide">
+          <div class="platform"><span>Platform [1]</span><a href="https://youtube.com/shorts/fgzRA7JasLY?si=_d_E4ptZMryTmtBx" target="_blank" rel="noopener">youtube.com</a></div>
+          <iframe class="post-video" title="Platform [1]: YouTube Short" data-src="https://www.youtube.com/embed/fgzRA7JasLY" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
+        </div>
+        <div class="slide" hidden>
+          <div class="platform"><span>Platform [2]</span><a href="https://www.instagram.com/reel/DcYrYDGsS5l/?knvt=MXdhcXJ0ejdrM2VtOA==" target="_blank" rel="noopener">instagram.com</a></div>
+          <iframe class="post-video" title="Platform [2]: Instagram reel" data-src="https://www.instagram.com/reel/DcYrYDGsS5l/embed/" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
+        </div>
+        <button type="button" class="slide-arrow" id="slide-next" aria-label="Next platform">&rsaquo;</button>
+      </div>
+    </div>
+    <div class="popup-content" id="about-content" hidden>
+      <h2>@AcademicCompetitions — A Centralized Community Hub</h2>
+      <p>@AcademicCompetitions serves as a centralized community hub connecting individuals across academic events, education boards, academic institutions, and related fields.</p>
+      <p>Our team is responsible for the administration and management of the community, organizing various areas of focus to encourage member participation, collaboration, and knowledge-sharing.</p>
+      <p>These include, but are not limited to, assessment reviews, examination preparation guides, updates to rules and regulations, changes in academic events, institutional developments, and other relevant academic discussions.</p>
+      <table class="connect-table">
+        <caption>Members &amp; Roles</caption>
+        <colgroup><col><col></colgroup>
+        <tr><th scope="col" class="group">Members</th><th scope="col" class="group">Roles</th></tr>
+        <tr><td><a href="https://hnx.github.io/ZuskyTo" target="_blank" rel="noopener">ZuskyTo</a></td><td><span class="role-sign" aria-hidden="true"></span>Main Administrator</td></tr>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+  const events = [
+    "General Academic Events",
+    "International Mathematical Olympiad (IMO)",
+    "International Olympiad in Informatics (IOI)",
+    "International Physics Olympiad (IPhO)",
+    "International Chemistry Olympiad (IChO)",
+    "International Biology Olympiad (IBO)",
+    "International Olympiad on Astronomy and Astrophysics (IOAA)",
+    "International Astronomy Olympiad (IAO)",
+    "International Geography Olympiad (iGeo)",
+    "International Earth Science Olympiad (IESO)",
+    "International Junior Science Olympiad (IJSO)",
+    "International Linguistics Olympiad (IOL)",
+    "International Economics Olympiad (IEO)",
+    "International Philosophy Olympiad (IPO)",
+    "International Olympiad in Artificial Intelligence (IOAI)",
+    "International Mendeleev Chemistry Olympiad",
+    "International Zhautykov Olympiad",
+    "International Olympiad of Metropolises",
+    "International Tournament of Young Physicists (IYPT)",
+    "European Girls’ Mathematical Olympiad (EGMO)",
+    "European Girls’ Olympiad in Informatics (EGOI)",
+    "European Physics Olympiad (EuPhO)",
+    "Asia-Pacific Mathematics Olympiad (APMO)",
+    "Asia-Pacific Informatics Olympiad (APIO)",
+    "Balkan Mathematical Olympiad",
+    "Junior Balkan Mathematical Olympiad",
+    "Iberoamerican Mathematical Olympiad",
+    "Pan-African Mathematics Olympiad",
+    "Romanian Master of Mathematics",
+    "Baltic Way",
+    "Central European Olympiad in Informatics (CEOI)",
+    "Baltic Olympiad in Informatics (BOI)",
+    "International Mathematics Competition for University Students (IMC)",
+    "William Lowell Putnam Mathematical Competition",
+    "Simon Marais Mathematics Competition",
+    "HMMT (Harvard-MIT Mathematics Tournament)",
+    "Stanford Math Tournament (SMT)",
+    "Princeton University Mathematics Competition (PUMaC)",
+    "Yale MMATHS",
+    "Girls in Math at Yale",
+    "Brown University Math Olympiad (BrUMO)",
+    "Columbia Math Tournament",
+    "Berkeley Math Tournament (BMT)",
+    "Carnegie Mellon Informatics and Mathematics Competition (CMIMC)",
+    "Caltech Harvey Mudd Math Competition (CHMMC)",
+    "Duke Math Meet (DMM)",
+    "Pomona College Mathematical Talent Search",
+    "Indian Olympiad Qualifier in Mathematics (IOQM)",
+    "Pre-Regional Mathematical Olympiad (PRMO)",
+    "Regional Mathematical Olympiad (RMO)",
+    "Indian National Mathematical Olympiad (INMO)",
+    "Zonal Computing Olympiad (ZCO)",
+    "Zonal Informatics Olympiad (ZIO)",
+    "Indian National Olympiad in Informatics (INOI)",
+    "National Standard Examination in Chemistry (NSEC)",
+    "Indian National Chemistry Olympiad (INChO)",
+    "National Standard Examination in Physics (NSEP)",
+    "Indian National Physics Olympiad (INPhO)",
+    "National Standard Examination in Biology (NSEB)",
+    "Indian National Biology Olympiad (INBO)",
+    "National Standard Examination in Astronomy (NSEA)",
+    "Indian National Astronomy Olympiad (INAO)",
+    "National Standard Examination in Junior Science (NSEJS)",
+    "JEE Main",
+    "JEE Advanced",
+    "WBJEE (JEE West Bengal)",
+    "NEET UG",
+    "NEET PG",
+    "MATHCOUNTS (Chapter, State, National)",
+    "American Mathematics Competitions 8 (AMC 8)",
+    "American Mathematics Competitions 10 (AMC 10)",
+    "American Mathematics Competitions 12 (AMC 12)",
+    "American Invitational Mathematics Examination (AIME)",
+    "USA Junior Mathematical Olympiad (USAJMO)",
+    "USA Mathematical Olympiad (USAMO)",
+    "USA Mathematical Talent Search (USAMTS)",
+    "American Regions Mathematics League (ARML)",
+    "Math Prize for Girls",
+    "USA Computing Olympiad (USACO) – Bronze, Silver, Gold, Platinum",
+    "American Computer Science League (ACSL)",
+    "Congressional App Challenge",
+    "F=ma Exam",
+    "AAPT Physics Bowl",
+    "USA Physics Olympiad (USAPhO)",
+    "USNCO Local Section Exam",
+    "USA National Chemistry Olympiad (USNCO) National Exam",
+    "USA Biology Olympiad (USABO) Open Exam",
+    "USA Biology Olympiad (USABO) Semifinal Exam",
+    "USA Astronomy and Astrophysics Olympiad (USAAAO)",
+    "North American Computational Linguistics Open (NACLO)",
+    "USA Brain Bee",
+    "Science Olympiad (Regional, State, National)",
+    "National Science Bowl",
+    "Regeneron Science Talent Search",
+    "Regeneron International Science and Engineering Fair (ISEF)",
+    "Junior Science and Humanities Symposium (JSHS)",
+    "National Envirothon",
+    "FIRST Robotics Competition",
+    "VEX Robotics Competition",
+    "National Geographic Bee",
+    "Scripps National Spelling Bee",
+    "National Economics Challenge",
+    "National History Day",
+    "United States Academic Decathlon",
+    "NAQT Quiz Bowl Nationals",
+    "National Speech & Debate Tournament",
+    "Future Problem Solving Program International (FPSPI)",
+    "PSAT/NMSQT",
+    "SAT",
+    "ACT",
+    "AP Exams",
+    "MCAT",
+    "LSAT",
+    "GRE",
+    "Korean Mathematical Olympiad (KMO)",
+    "Korean Olympiad in Informatics (KOI)",
+    "Korean Physics Olympiad (KPhO)",
+    "Korean Chemistry Olympiad (KChO)",
+    "Korean Biology Olympiad (KBO)",
+    "College Scholastic Ability Test (CSAT / Suneung)",
+    "Taiwan Mathematical Olympiad (TWMO)",
+    "Taiwan Olympiad in Informatics (TOI)",
+    "Taiwan Physics Olympiad",
+    "Taiwan Chemistry Olympiad",
+    "Taiwan Biology Olympiad",
+    "Comprehensive Assessment Program for Junior High School Students (CAP)",
+    "General Scholastic Ability Test (GSAT)",
+    "Advanced Subjects Test (AST)",
+    "Singapore Mathematical Olympiad for Primary Schools (SMOPS)",
+    "Singapore Mathematical Olympiad (SMO) – Junior, Senior, Open",
+    "National Olympiad in Informatics (NOI Singapore)",
+    "Singapore Physics Olympiad (SPhO)",
+    "Singapore Chemistry Olympiad (SChO)",
+    "Singapore Biology Olympiad (SBO)",
+    "PSLE",
+    "GCE O-Level",
+    "GCE N-Level",
+    "GCE A-Level",
+    "Finnish Mathematical Olympiad",
+    "Finnish Olympiad in Informatics",
+    "Finnish Physics Olympiad",
+    "Finnish Chemistry Olympiad",
+    "Finnish Biology Olympiad",
+    "Matriculation Examination (Ylioppilastutkinto)",
+    "Estonian Mathematical Olympiad",
+    "Estonian Olympiad in Informatics",
+    "Estonian Physics Olympiad",
+    "Estonian Chemistry Olympiad",
+    "Estonian Biology Olympiad",
+    "Estonian State Exams (Riigieksamid)",
+    "National High School Mathematics League (Preliminary)",
+    "Chinese Mathematical Olympiad (CMO)",
+    "CCF CSP-J/S (Certified Software Professional)",
+    "National Olympiad in Informatics Provincial Selection (NOIP)",
+    "National Olympiad in Informatics (NOI)",
+    "Chinese Physics Olympiad (CPhO) Preliminary",
+    "Chinese Physics Olympiad (CPhO) Final",
+    "Chinese Chemistry Olympiad (CChO) Preliminary",
+    "Chinese Chemistry Olympiad (CChO) Final",
+    "Chinese Biology Olympiad (CBO) Preliminary",
+    "Chinese Biology Olympiad (CBO) Final",
+    "Zhongkao",
+    "Gaokao",
+  ];
+
+  const countryGrid = document.getElementById('country-grid');
+  const eventSearch = document.getElementById('event-search');
+  const eventEmpty = document.getElementById('event-empty');
+  const eventBack = document.getElementById('event-back');
+  const eventReviews = document.getElementById('event-reviews');
+  let goBack = null;
+
+  // The i button shown beside every event, board and institution
+  function infoButton(name) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'info-btn';
+    b.textContent = 'i';
+    b.setAttribute('aria-haspopup', 'dialog');
+    b.setAttribute('aria-label', 'Information: ' + name);
+    return b;
+  }
+  // Wraps a name button and its i button together
+  function tile(button, name) {
+    const row = document.createElement('div');
+    row.className = 'tile';
+    row.append(button, infoButton(name));
+    return row;
+  }
+
+  function filterEvents() {
+    const q = eventSearch.value.trim().toLowerCase();
+    let shown = 0;
+    Array.from(countryGrid.children).forEach(b => {
+      const match = (b.firstElementChild || b).textContent.toLowerCase().includes(q);
+      b.hidden = !match;
+      if (match) shown++;
+    });
+    eventEmpty.hidden = shown > 0;
+    countryGrid.scrollLeft = 0;
+    countryGrid.scrollTop = 0;
+  }
+  eventSearch.addEventListener('input', filterEvents);
+
+  function render(items, label, onPick) {
+    countryGrid.replaceChildren();
+    eventSearch.hidden = false;
+    eventReviews.hidden = true;
+    items.forEach(name => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = name;
+      if (onPick) b.addEventListener('click', () => onPick(name));
+      countryGrid.appendChild(label === 'Academic events' ? tile(b, name) : b);
+    });
+    countryGrid.setAttribute('aria-label', label);
+    eventSearch.value = '';
+    eventSearch.placeholder = 'Search ' + label.toLowerCase();
+    eventSearch.setAttribute('aria-label', eventSearch.placeholder);
+    eventEmpty.textContent = items.length ? 'No matching events.' : 'No events listed yet.';
+    eventEmpty.hidden = items.length > 0;
+    countryGrid.scrollTop = 0;
+  }
+
+  function setBack(text, action) {
+    goBack = action;
+    eventBack.textContent = text;
+    eventBack.classList.toggle('show', !!action);
+  }
+
+  // Every event has an "Assessment Reviews" child branch
+  function showEvent(name, parent) {
+    // IMO also has a "Preparation Guides" branch
+    // General Academic Events has Preparation Guides only
+    const branches = name === 'General Academic Events' ? ['Preparation Guides'] : ['Assessment Reviews'];
+    if (name === 'International Mathematical Olympiad (IMO)') branches.push('Preparation Guides');
+    render(branches, name, item => openPopup(item, document.activeElement, name));
+    eventSearch.hidden = true;
+    eventReviews.hidden = true;
+    const title = document.createElement('p');
+    title.className = 'branch-title';
+    title.style.width = '100%';
+    title.style.margin = '0';
+    title.textContent = name + ' ';
+    title.append(infoButton(name));
+    countryGrid.prepend(title);
+    setBack('← Back to events', parent);
+  }
+
+  function showList() {
+    setBack('', null);
+    render(events, 'Academic events', ev => showEvent(ev, showList));
+  }
+  eventBack.addEventListener('click', () => { if (goBack) goBack(); });
+
+  showList();
+
+  const search = document.getElementById('board-search');
+  const scroller = document.getElementById('board-scroller');
+  const empty = document.getElementById('board-empty');
+  const boardButtons = Array.from(scroller.querySelectorAll('button'));
+  const branch = document.getElementById('board-branch');
+  const boardReview = document.getElementById('board-review');
+  const boardReviews = document.getElementById('board-reviews');
+  let openBoard = null;
+  function showBoard(b) {
+    openBoard = b;
+    boardButtons.forEach(o => o.setAttribute('aria-expanded', o === b));
+    branch.hidden = !b;
+    boardReviews.hidden = true;
+    if (b) {
+      const title = document.getElementById('board-branch-title');
+      title.textContent = b.textContent + ' ';
+      title.append(infoButton(b.textContent));
+    }
+  }
+  boardButtons.forEach(b => {
+    b.setAttribute('aria-expanded', 'false');
+    const next = b.nextSibling;
+    scroller.insertBefore(tile(b, b.textContent), next);
+    b.addEventListener('click', () => showBoard(openBoard === b ? null : b));
+  });
+  boardReview.addEventListener('click', () => openPopup('Assessment Reviews', boardReview));
+
+  search.addEventListener('input', () => {
+    const q = search.value.trim().toLowerCase();
+    let shown = 0;
+    boardButtons.forEach(b => {
+      const match = b.textContent.toLowerCase().includes(q);
+      b.parentElement.hidden = !match;
+      if (match) shown++;
+    });
+    empty.hidden = shown > 0;
+    scroller.scrollTop = 0;
+  });
+  // Footer pop-up: only the cross button closes it
+  const popup = document.getElementById('popup');
+  const popupClose = document.getElementById('popup-close');
+  let popupOpener = null;
+  let background = [];
+  document.querySelectorAll('footer nav a').forEach(a => {
+    a.addEventListener('click', e => {
+      e.preventDefault();
+      openPopup(a.textContent, a);
+    });
+  });
+  function openPopup(label, opener, eventName = '') {
+      reviewEvent = eventName;
+      showGeneral(null);
+      postSearch.value = '';
+      filterPosts();
+      showCycle(false);
+      showIoqm(false);
+      popupOpener = opener;
+      popup.setAttribute('aria-label', label);
+      document.getElementById('about-content').hidden = label !== 'About';
+      document.getElementById('guides-content').hidden = label !== 'Preparation Guides';
+      showPost(false);
+      document.getElementById('reviews-content').hidden = label !== 'Assessment Reviews';
+      reviewSearch.value = '';
+      filterReviews();
+      popup.hidden = false;
+      background = Array.from(document.body.children).filter(el => el !== popup && !el.inert);
+      background.forEach(el => { el.inert = true; });
+      document.body.style.overflow = 'hidden';
+      popupClose.focus();
+  }
+  // Preparation Guides: the Posts accordion is always open; Post [1] opens its page
+  const guides = document.getElementById('guides-content');
+  const postPage = document.getElementById('post-page');
+  // Arrows, keys and swipe between a page's platforms; only the visible video is loaded
+  function makeSlider(page) {
+    const box = page.querySelector('.platforms');
+    const slides = box.querySelectorAll('.slide');
+    const [prev, next] = box.querySelectorAll('.slide-arrow');
+    let current = 0;
+    function show(n, open = true) {
+      current = Math.max(0, Math.min(n, slides.length - 1));
+      slides.forEach((slide, i) => {
+        slide.hidden = i !== current;
+        const frame = slide.querySelector('iframe');
+        if (open && i === current) { if (!frame.hasAttribute('src')) frame.src = frame.dataset.src; }
+        else frame.removeAttribute('src');
+      });
+      prev.disabled = current === 0;
+      next.disabled = current === slides.length - 1;
+    }
+    prev.addEventListener('click', () => show(current - 1));
+    next.addEventListener('click', () => show(current + 1));
+    page.addEventListener('keydown', e => {
+      if (e.key === 'ArrowLeft') show(current - 1);
+      if (e.key === 'ArrowRight') show(current + 1);
+    });
+    let startX = null;
+    box.addEventListener('touchstart', e => { startX = e.touches[0].clientX; }, { passive: true });
+    box.addEventListener('touchend', e => {
+      if (startX === null) return;
+      const dx = e.changedTouches[0].clientX - startX;
+      startX = null;
+      if (Math.abs(dx) > 50) show(current + (dx < 0 ? 1 : -1));
+    }, { passive: true });
+    return show;
+  }
+  const showSlide = makeSlider(postPage);
+  function showPost(open) {
+    postPage.hidden = !open;
+    popup.querySelector('.popup-box').classList.toggle('page', open);
+    showSlide(0, open);
+  }
+  document.getElementById('post-1').addEventListener('click', () => {
+    guides.hidden = true;
+    showPost(true);
+    popup.setAttribute('aria-label', postPage.querySelector('h2').firstChild.textContent.trim());
+    document.getElementById('post-back').focus();
+  });
+  const reviewSearch = document.getElementById('review-search');
+  let reviewEvent = '';
+  const reviewsContent = document.getElementById('reviews-content');
+  const cyclePage = document.getElementById('cycle-page');
+  function showCycle(open) {
+    cyclePage.hidden = !open;
+    popup.querySelector('.popup-box').classList.toggle('page', open);
+  }
+  document.getElementById('cycle-open').addEventListener('click', () => {
+    reviewsContent.hidden = true;
+    showCycle(true);
+    document.getElementById('cycle-back').focus();
+  });
+  document.getElementById('cycle-back').addEventListener('click', () => {
+    showCycle(false);
+    reviewsContent.hidden = false;
+    document.getElementById('cycle-open').focus();
+  });
+  const ioqmPage = document.getElementById('ioqm-post-page');
+  const showIoqmSlide = makeSlider(ioqmPage);
+  function showIoqm(open) {
+    ioqmPage.hidden = !open;
+    showIoqmSlide(0, open);
+  }
+  document.getElementById('ioqm-post-1').addEventListener('click', () => {
+    cyclePage.hidden = true;
+    showIoqm(true);
+    document.getElementById('ioqm-post-back').focus();
+  });
+  document.getElementById('ioqm-post-back').addEventListener('click', () => {
+    showIoqm(false);
+    cyclePage.hidden = false;
+    document.getElementById('ioqm-post-1').focus();
+  });
+
+  // General Academic Events: Post [n] opens general-page-n
+  const generalPages = document.querySelectorAll('.general-page');
+  // Shows one page (or none), loading only its video
+  function showGeneral(page) {
+    generalPages.forEach(p => {
+      p.hidden = p !== page;
+      const frame = p.querySelector('iframe');
+      if (p === page) frame.src = frame.dataset.src;
+      else frame.removeAttribute('src');
+    });
+    popup.querySelector('.popup-box').classList.toggle('page', !!page);
+  }
+  generalPages.forEach(page => {
+    const post = document.getElementById(page.id.replace('page', 'post'));
+    const back = page.querySelector('.post-back');
+    post.addEventListener('click', () => {
+      guides.hidden = true;
+      showGeneral(page);
+      back.focus();
+    });
+    back.addEventListener('click', () => {
+      showGeneral(null);
+      guides.hidden = false;
+      post.focus();
+    });
+  });
+
+  // Blank information window: only its cross button closes it
+  const infoWindow = document.getElementById('info-window');
+  let infoOpener = null;
+  let infoBlocked = [];
+  let infoOverflow = '';
+  document.addEventListener('click', e => {
+    const button = e.target.closest('.info-btn');
+    if (!button) return;
+    infoOpener = button;
+    infoWindow.hidden = false;
+    infoWindow.inert = false;
+    infoBlocked = Array.from(document.body.children).filter(el => el !== infoWindow && !el.inert);
+    infoBlocked.forEach(el => { el.inert = true; });
+    infoOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    document.getElementById('info-close').focus();
+  });
+  document.getElementById('info-close').addEventListener('click', () => {
+    infoWindow.hidden = true;
+    infoBlocked.forEach(el => { el.inert = false; });
+    document.body.style.overflow = infoOverflow;
+    infoOpener.focus();
+  });
+  function filterReviews() {
+    const q = reviewSearch.value.trim().toLowerCase();
+    const all = Array.from(document.querySelectorAll('#review-list .review-item'));
+    // An item with data-event shows only under that event
+    const items = all.filter(item => !item.dataset.event || item.dataset.event === reviewEvent);
+    all.forEach(item => { item.hidden = true; });
+    let shown = 0;
+    items.forEach(item => {
+      item.hidden = !item.textContent.toLowerCase().includes(q);
+      if (!item.hidden) shown++;
+    });
+    const note = document.getElementById('review-empty');
+    note.textContent = items.length ? 'No matching reviews.' : 'No reviews listed yet.';
+    note.hidden = shown > 0;
+  }
+  reviewSearch.addEventListener('input', filterReviews);
+  document.getElementById('review-search-form').addEventListener('submit', e => {
+    e.preventDefault();
+    filterReviews();
+  });
+
+  // Matches a post's label or its page title
+  const postSearch = document.getElementById('post-search');
+  function filterPosts() {
+    const q = postSearch.value.trim().toLowerCase();
+    let shown = 0;
+    guides.querySelectorAll('.post-square').forEach(b => {
+      const match = b.parentElement.dataset.event === reviewEvent && (b.textContent + ' ' + b.dataset.title).toLowerCase().includes(q);
+      b.parentElement.hidden = !match;
+      if (match) shown++;
+    });
+    document.getElementById('post-empty').hidden = shown > 0;
+  }
+  postSearch.addEventListener('input', filterPosts);
+  document.getElementById('post-search-form').addEventListener('submit', e => {
+    e.preventDefault();
+    filterPosts();
+  });
+  document.getElementById('post-back').addEventListener('click', () => {
+    showPost(false);
+    guides.hidden = false;
+    popup.setAttribute('aria-label', 'Preparation Guides');
+    document.getElementById('post-1').focus();
+  });
+
+  popupClose.addEventListener('click', () => {
+    showPost(false);
+    showIoqm(false);
+    showGeneral(null);
+    popup.hidden = true;
+    background.forEach(el => { el.inert = false; });
+    document.body.style.overflow = '';
+    popupOpener.focus();
+  });
+
+  // Specific Institutions: add names to this list
+  // QS World University Rankings 2027, top 500
+  const institutions = [
+    "Massachusetts Institute of Technology (MIT)",
+    "Imperial College London",
+    "Stanford University",
+    "University of Oxford",
+    "Harvard University",
+    "University of Cambridge",
+    "California Institute of Technology (Caltech)",
+    "ETH Zurich",
+    "UCL",
+    "National University of Singapore (NUS)",
+    "The University of Hong Kong",
+    "Nanyang Technological University, Singapore (NTU Singapore)",
+    "Peking University",
+    "Tsinghua University",
+    "University of Pennsylvania",
+    "Cornell University",
+    "Yale University",
+    "The Chinese University of Hong Kong (CUHK)",
+    "The University of New South Wales (UNSW Sydney)",
+    "Johns Hopkins University",
+    "University of California, Berkeley (UCB)",
+    "EPFL – École polytechnique fédérale de Lausanne",
+    "The University of Melbourne",
+    "University of Chicago",
+    "Technical University of Munich",
+    "Fudan University",
+    "Princeton University",
+    "The University of Sydney",
+    "Australian National University (ANU)",
+    "McGill University",
+    "Monash University",
+    "University of Toronto",
+    "The Hong Kong University of Science and Technology",
+    "Université PSL",
+    "The University of Edinburgh",
+    "Shanghai Jiao Tong University",
+    "King's College London",
+    "Seoul National University",
+    "The University of Tokyo",
+    "The University of Manchester",
+    "The University of Queensland",
+    "Yonsei University",
+    "Columbia University",
+    "Institut Polytechnique de Paris",
+    "Northwestern University",
+    "University of British Columbia",
+    "Zhejiang University",
+    "Delft University of Technology",
+    "University of California, Los Angeles (UCLA)",
+    "The Hong Kong Polytechnic University",
+    "University of Michigan-Ann Arbor",
+    "City University of Hong Kong (CityUHK)",
+    "Korea University",
+    "National Taiwan University (NTU)",
+    "Carnegie Mellon University",
+    "Universiti Malaya (UM)",
+    "University of Bristol",
+    "New York University (NYU)",
+    "KU Leuven",
+    "University of Amsterdam",
+    "Ludwig-Maximilians-Universität München",
+    "The London School of Economics and Political Science (LSE)",
+    "KFUPM",
+    "Kyoto University",
+    "KAIST",
+    "Brown University",
+    "The University of Auckland",
+    "University of Warwick",
+    "University of Birmingham",
+    "Duke University",
+    "Lund University",
+    "University of Texas at Austin",
+    "Sorbonne University",
+    "University of Illinois Urbana-Champaign",
+    "Trinity College Dublin, The University of Dublin",
+    "Université Paris-Saclay",
+    "The University of Western Australia",
+    "University of Leeds",
+    "Adelaide University",
+    "University of Glasgow",
+    "University of California, San Diego (UCSD)",
+    "KTH Royal Institute of Technology",
+    "The University of Sheffield",
+    "Universidad de Buenos Aires (UBA)",
+    "Durham University",
+    "Universität Heidelberg",
+    "Politecnico di Milano",
+    "The University of Technology Sydney (UTS)",
+    "Uppsala University",
+    "Nanjing University",
+    "University of Copenhagen",
+    "Pennsylvania State University",
+    "University of Washington",
+    "Boston University",
+    "The University of Osaka",
+    "University of Alberta",
+    "Institute of Science Tokyo",
+    "University of Nottingham",
+    "Freie Universität Berlin",
+    "University of Zurich",
+    "Purdue University",
+    "University College Dublin",
+    "Tohoku University",
+    "Queen Mary University of London",
+    "RWTH Aachen University",
+    "Technical University of Denmark",
+    "POSTECH",
+    "King Saud University",
+    "Sungkyunkwan University (SKKU)",
+    "Qatar University",
+    "Karlsruhe Institute of Technology (KIT)",
+    "Sapienza University of Rome",
+    "University of Southampton",
+    "University of Waterloo",
+    "Utrecht University",
+    "Lomonosov Moscow State University",
+    "University of St Andrews",
+    "Indian Institute of Technology Delhi (IITD)",
+    "Leiden University",
+    "Pontificia Universidad Católica de Chile",
+    "RMIT University",
+    "Rice University",
+    "University of Bologna",
+    "University of Helsinki",
+    "University of Bath",
+    "Aalto University",
+    "Macquarie University",
+    "Aarhus University",
+    "Universiti Sains Malaysia",
+    "Universiti Kebangsaan Malaysia",
+    "University of Oslo",
+    "University of Wisconsin-Madison",
+    "Universidade de São Paulo",
+    "Indian Institute of Technology Bombay (IITB)",
+    "University of Science and Technology of China",
+    "University of Exeter",
+    "University of California, Davis",
+    "Universiti Putra Malaysia",
+    "University of Liverpool",
+    "Humboldt-Universität zu Berlin",
+    "University of Vienna",
+    "Georgia Institute of Technology",
+    "National Tsing Hua University",
+    "Western University",
+    "Universidad Nacional Autónoma de México (UNAM)",
+    "Tongji University",
+    "Khalifa University",
+    "Erasmus University Rotterdam",
+    "Newcastle University",
+    "Ghent University",
+    "University of Basel",
+    "Eindhoven University of Technology",
+    "University of Southern California",
+    "Wageningen University & Research",
+    "Hanyang University",
+    "Nagoya University",
+    "University of Groningen",
+    "Technische Universität Berlin",
+    "Universiti Teknologi Malaysia",
+    "University of North Carolina at Chapel Hill",
+    "University of York",
+    "Université de Montréal",
+    "Washington University in St. Louis",
+    "Lancaster University",
+    "Universitat de Barcelona",
+    "Wuhan University",
+    "Stockholm University",
+    "University of Geneva",
+    "Texas A&M University",
+    "Indian Institute of Technology Madras (IITM)",
+    "Kyushu University",
+    "Arizona State University",
+    "University of California, Santa Barbara",
+    "Chalmers University of Technology",
+    "McMaster University",
+    "Queen's University Belfast",
+    "Al-Farabi Kazakh National University",
+    "National Yang Ming Chiao Tung University",
+    "Cardiff University",
+    "Hokkaido University",
+    "Queen's University at Kingston",
+    "Michigan State University",
+    "Emory University",
+    "University of Cape Town",
+    "Technische Universität Dresden",
+    "Universidad de Chile",
+    "Vrije Universiteit Amsterdam",
+    "Tecnológico de Monterrey",
+    "Curtin University",
+    "Harbin Institute of Technology",
+    "National Cheng Kung University",
+    "Technische Universität Wien",
+    "Universitas Indonesia",
+    "University of Bern",
+    "University of Wollongong",
+    "UCLouvain",
+    "University of Reading",
+    "University of Otago",
+    "Complutense University of Madrid",
+    "King Abdulaziz University",
+    "The Ohio State University",
+    "Waseda University",
+    "Loughborough University",
+    "Università di Padova",
+    "Indian Institute of Technology Kharagpur",
+    "Gadjah Mada University",
+    "Politecnico di Torino",
+    "Tel Aviv University",
+    "University of Bonn",
+    "Universität Hamburg",
+    "Universitat Autònoma de Barcelona",
+    "Chulalongkorn University",
+    "Hamad Bin Khalifa University",
+    "Keio University",
+    "Massey University",
+    "Hong Kong Baptist University",
+    "United Arab Emirates University",
+    "Universität Erlangen-Nürnberg",
+    "The Hebrew University of Jerusalem",
+    "University College Cork",
+    "Indian Institute of Science (IISc) Bangalore",
+    "Indian Institute of Technology Kanpur",
+    "American University of Beirut",
+    "University of Twente",
+    "University of Gothenburg",
+    "Universidad Autónoma de Madrid",
+    "Deakin University",
+    "University of Florida",
+    "University of Ottawa",
+    "Universität Tübingen",
+    "Griffith University",
+    "University of Strathclyde",
+    "Universidad de los Andes",
+    "University of Lausanne",
+    "École Normale Supérieure de Lyon",
+    "Tianjin University",
+    "Beijing Normal University",
+    "University of Lisbon",
+    "Central European University",
+    "Queensland University of Technology",
+    "La Trobe University",
+    "Victoria University of Wellington",
+    "Beijing Institute of Technology",
+    "The University of Newcastle, Australia",
+    "Universität Freiburg",
+    "Université Paris 1 Panthéon-Sorbonne",
+    "University of Surrey",
+    "Université libre de Bruxelles",
+    "University of Calgary",
+    "Technical University of Darmstadt",
+    "University of Rochester",
+    "University of California, Irvine",
+    "University of Maryland, College Park",
+    "Maastricht University",
+    "University of Minnesota",
+    "University of Porto",
+    "University of Canterbury",
+    "American University of Sharjah",
+    "Sun Yat-sen University",
+    "University of Massachusetts Amherst",
+    "Universiti Teknologi PETRONAS",
+    "University of Göttingen",
+    "Universitat Pompeu Fabra",
+    "Norwegian University of Science and Technology",
+    "Vanderbilt University",
+    "Singapore University of Technology and Design",
+    "University of Macau",
+    "University of Virginia",
+    "University of Cologne",
+    "Dartmouth College",
+    "University of Milan",
+    "Taylor's University",
+    "Charles University",
+    "University of Sussex",
+    "University of Galway",
+    "Universitas Airlangga",
+    "Universidade Estadual de Campinas (Unicamp)",
+    "University of Antwerp",
+    "Istanbul Technical University",
+    "University of Navarra",
+    "University of Pittsburgh",
+    "UCSI University",
+    "Radboud University",
+    "University of Bergen",
+    "University of Sharjah",
+    "University of Southern Denmark",
+    "Institut Teknologi Bandung",
+    "University of Aberdeen",
+    "Georgetown University",
+    "University of Warsaw",
+    "Swinburne University of Technology",
+    "University of Johannesburg",
+    "Universidad Nacional de Colombia",
+    "University of Waikato",
+    "Vrije Universiteit Brussel",
+    "Stellenbosch University",
+    "Xi’an Jiaotong University",
+    "Dalhousie University",
+    "UNIST",
+    "Sichuan University",
+    "University of Notre Dame",
+    "University of Witwatersrand",
+    "Université Paris Cité",
+    "Xiamen University",
+    "Middle East Technical University",
+    "Sultan Qaboos University",
+    "Huazhong University of Science and Technology",
+    "Linköping University",
+    "Kyung Hee University",
+    "Shandong University",
+    "University of Tasmania",
+    "Simon Fraser University",
+    "The University of Arizona",
+    "Rutgers University–New Brunswick",
+    "Universidad Carlos III de Madrid",
+    "University of Leicester",
+    "Southern University of Science and Technology",
+    "Bauman Moscow State Technical University",
+    "Universität Stuttgart",
+    "North Carolina State University",
+    "University of Colorado Boulder",
+    "Swansea University",
+    "University of Delhi",
+    "York University",
+    "Heriot-Watt University",
+    "Case Western Reserve University",
+    "University of Jordan",
+    "University of Pretoria",
+    "Aalborg University",
+    "Jagiellonian University",
+    "Koç University",
+    "Nankai University",
+    "Universität Innsbruck",
+    "Technion - Israel Institute of Technology",
+    "Indian Institute of Technology Roorkee",
+    "Southeast University",
+    "Universidade Nova de Lisboa",
+    "L.N. Gumilyov Eurasian National University",
+    "Tufts University",
+    "University of Miami",
+    "University of Pisa",
+    "South China University of Technology",
+    "University of Coimbra",
+    "University of Rome Tor Vergata",
+    "Boğaziçi University",
+    "Mahidol University",
+    "Universiti Brunei Darussalam",
+    "Abu Dhabi University",
+    "Beihang University",
+    "Indian Institute of Technology Guwahati",
+    "Satbayev University",
+    "University of Tsukuba",
+    "Brunel University of London",
+    "Birkbeck, University of London",
+    "Sciences Po",
+    "Sunway University",
+    "Pontificia Universidad Católica del Perú",
+    "Sabancı University",
+    "RUDN University",
+    "Indiana University Bloomington",
+    "University of Chinese Academy of Sciences",
+    "University of Oulu",
+    "City St George’s, University of London",
+    "Cairo University",
+    "Universidad Politécnica de Madrid",
+    "Université de Liège",
+    "Virginia Tech",
+    "Universidade Federal do Rio de Janeiro",
+    "University of Tartu",
+    "University of Tehran",
+    "University of Illinois Chicago",
+    "University of Münster",
+    "University of Victoria",
+    "Western Sydney University",
+    "Flinders University",
+    "Goethe University Frankfurt",
+    "University of Luxembourg",
+    "National Technical University of Athens",
+    "Gwangju Institute of Science and Technology",
+    "Taiwan Tech",
+    "George Washington University",
+    "Quaid-i-Azam University",
+    "University of East Anglia",
+    "National University of Sciences & Technology (NUST), Islamabad",
+    "DGIST",
+    "Northeastern University",
+    "Université Grenoble Alpes",
+    "Università Cattolica del Sacro Cuore",
+    "University of Limerick",
+    "LUT University",
+    "Saint Petersburg State University",
+    "Sharif University of Technology",
+    "The American University in Cairo",
+    "East China Normal University",
+    "Pontificia Universidad Javeriana",
+    "Università di Pavia",
+    "Ajman University",
+    "Macau University of Science and Technology",
+    "Sejong University",
+    "University of California, Riverside",
+    "University of Turku",
+    "University of Naples Federico II",
+    "National and Kapodistrian University of Athens",
+    "Ruhr-Universität Bochum",
+    "University of the Philippines",
+    "University of Turin",
+    "INTI International University",
+    "The Education University of Hong Kong",
+    "Dublin City University",
+    "Graz University of Technology",
+    "University of Florence",
+    "Oxford Brookes University",
+    "Singapore Management University",
+    "University of Saskatchewan",
+    "University of Southern Queensland",
+    "University of Kent",
+    "Aston University",
+    "Shenzhen University",
+    "University at Buffalo SUNY",
+    "IPB University",
+    "Lincoln University",
+    "Prince Mohammad Bin Fahd University",
+    "Murdoch University",
+    "HSE University",
+    "National Taiwan Normal University",
+    "Northwestern Polytechnical University",
+    "Universität Konstanz",
+    "Universität Mannheim",
+    "University of Aveiro",
+    "Tilburg University",
+    "Universität Würzburg",
+    "Auckland University of Technology",
+    "Chung-Ang University",
+    "Czech Technical University in Prague",
+    "Universitat Politècnica de Catalunya",
+    "Universitat Politècnica de València",
+    "Central Queensland University",
+    "Tampere University",
+    "University of Essex",
+    "James Cook University",
+    "National Sun Yat-sen University",
+    "Umeå University",
+    "University of Trento",
+    "Aix-Marseille University",
+    "Shanghai University",
+    "University of Science and Technology Beijing",
+    "IE University",
+    "University of Dundee",
+    "University of Granada",
+    "Jordan University of Science & Technology",
+    "Pusan National University",
+    "Universitat de València",
+    "Central South University",
+    "Shoolini University",
+    "Bilkent University",
+    "Masaryk University",
+    "Université de Strasbourg",
+    "USI - Università della Svizzera italiana",
+    "Johannes Kepler University Linz",
+    "SOAS University of London",
+    "TIIAME National Research University, Tashkent",
+    "University of California, Santa Cruz",
+    "University of Connecticut",
+    "Dalian University of Technology",
+    "Universidad de Costa Rica",
+    "Chongqing University",
+    "Università Vita-Salute San Raffaele",
+    "Vilnius University",
+    "Kazan Federal University",
+    "Stony Brook University",
+    "Anna University",
+    "Leibniz University Hannover",
+    "University of Bayreuth",
+    "Université de Montpellier",
+    "Imam Abdulrahman Bin Faisal University",
+    "Universidad Nacional de La Plata",
+    "Universitat Ramon Llull",
+    "China Agricultural University",
+    "Hunan University",
+    "Lebanese American University",
+    "University of Canberra",
+    "Hiroshima University",
+    "Kyungpook National University",
+    "Amirkabir University of Technology",
+    "Jinan University",
+    "Royal Holloway, University of London",
+    "Universidad de Sevilla",
+    "University of Bordeaux",
+    "Ewha Womans University",
+    "Jilin University",
+    "Novosibirsk State University",
+    "Prince Sultan University",
+    "University of Electronic Science and Technology of China",
+    "National Taipei University of Technology",
+    "Sogang University",
+    "Universitas Padjadjaran",
+    "Concordia University",
+    "Institut Teknologi Sepuluh Nopember",
+    "University of Bradford",
+    "Johannes Gutenberg Universität Mainz",
+  ];
+  const instScroller = document.getElementById('institution-scroller');
+  const instSearch = document.getElementById('institution-search');
+  const instEmpty = document.getElementById('institution-empty');
+  function filterInstitutions() {
+    const q = instSearch.value.trim().toLowerCase();
+    let shown = 0;
+    Array.from(instScroller.children).forEach(b => {
+      b.hidden = !b.firstElementChild.textContent.toLowerCase().includes(q);
+      if (!b.hidden) shown++;
+    });
+    instEmpty.textContent = institutions.length ? 'No institutions found.' : 'No institutions listed yet.';
+    instEmpty.hidden = shown > 0;
+    instScroller.scrollTop = 0;
+  }
+  institutions.forEach(name => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = name;
+    b.addEventListener('click', () => {
+      Array.from(instScroller.children).forEach(o => o.firstElementChild.setAttribute('aria-expanded', o.firstElementChild === b));
+      const title = document.getElementById('institution-branch-title');
+      title.textContent = name + ' ';
+      title.append(infoButton(name));
+      document.getElementById('institution-branch').hidden = false;
+    });
+    instScroller.appendChild(tile(b, name));
+  });
+  instScroller.hidden = !institutions.length;
+  instSearch.addEventListener('input', filterInstitutions);
+  const instReview = document.getElementById('institution-review');
+  instReview.addEventListener('click', () => openPopup('Assessment Reviews', instReview));
+</script>
+
+</body>
+</html>
